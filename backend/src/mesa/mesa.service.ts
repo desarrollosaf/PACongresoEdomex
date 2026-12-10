@@ -13,7 +13,7 @@ export class MesaService {
     async findAll() {
         const comision = await Comision.findOne({
             where:{
-                nombre: "Mesa Directiva"
+                nombre: "Diputación Permanente"
             }
         })
         return await IntegranteComision.findAll({
