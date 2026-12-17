@@ -81,32 +81,20 @@ return (
             <h3 className="titulo-centrado">Integrantes</h3>
 
             <style dangerouslySetInnerHTML={{__html: `
+              /* Tarjetas en filas centradas: si el último renglón queda
+                 incompleto, sus tarjetas también quedan al centro. */
               .secretarios-container-custom {
-                display: grid !important;
+                display: flex !important;
+                flex-wrap: wrap !important;
+                justify-content: center !important;
+                align-items: stretch !important;
                 gap: 20px !important;
                 width: 100% !important;
-                justify-items: center !important;
-                align-items: stretch !important;
                 margin-bottom: 20px !important;
-              }
-              @media screen and (min-width: 992px) {
-                .secretarios-container-custom {
-                  grid-template-columns: repeat(4, 1fr) !important;
-                }
-              }
-              @media screen and (min-width: 768px) and (max-width: 991px) {
-                .secretarios-container-custom {
-                  grid-template-columns: repeat(2, 1fr) !important;
-                }
-              }
-              @media screen and (max-width: 767px) {
-                .secretarios-container-custom {
-                  grid-template-columns: 1fr !important;
-                }
               }
             `}} />
 
-            <div className="bg-gradient-gris">
+            <div className="bg-gradient-gris" style={{ backgroundImage: "none" }}>
             {(() => {
                 if (!integrante || !Array.isArray(integrante)) return null;
                 
@@ -169,12 +157,12 @@ return (
             </div>
 
             <div className="que_es_jucopo">
-            <div className="columns-21 w-row">
+            <div className="columns-21 w-row" style={{ alignItems: "center" }}>
                 <div className="w-col w-col-6">
                 <h1 className="titulo-seccion">¿Que hace la Mesa Directiva?</h1>
                 </div>
                 <div className="w-col w-col-6">
-                <p className="texto-comunicado">
+                <p className="texto-comunicado" style={{ textAlign: "center" }}>
                     Atiende los asuntos del Congreso mexiquense durante los periodos de receso; es decir,
                     entre un periodo ordinario y otro. Debido a que tiene atribuciones limitadas, puede
                     convocar a todas y todos los legisladores a un periodo extraordinario para resolver
