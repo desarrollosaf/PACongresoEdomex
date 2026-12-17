@@ -3,10 +3,13 @@ import { NextResponse } from 'next/server';
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const page = searchParams.get('page') || '1';
+  const q = (searchParams.get('q') || '').trim();
+  const params = new URLSearchParams({ page });
+  if (q) params.set('q', q);
 
   try {
     const response = await fetch(
-      `${process.env.API_URL}/api/monitoreo?page=${page}`,
+      `${process.env.API_URL}/api/monitoreo?${params.toString()}`,
       { cache: 'no-store' }
     );
 

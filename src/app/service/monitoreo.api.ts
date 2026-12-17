@@ -1,6 +1,8 @@
-export async function getMonitoreo(page: number = 1) {
+export async function getMonitoreo(page: number = 1, q: string = '') {
   try {
-    const res = await fetch(`/api/monitoreo?page=${page}`, { cache: 'no-store' });
+    const params = new URLSearchParams({ page: String(page) });
+    if (q.trim()) params.set('q', q.trim());
+    const res = await fetch(`/api/monitoreo?${params.toString()}`, { cache: 'no-store' });
     if (!res.ok) {
       console.error('Error proxy monitoreo:', await res.text());
       return null;

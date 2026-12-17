@@ -12,10 +12,22 @@ export class MonitoreoService {
     private monitoreoModel: typeof Monitoreo,
   ) {}
 
-  async findAll(page: number = 1) {
-    const offset = (page - 1) * PAGE_SIZE;
+  async findAll(page: number = 1, q?: string) {
+    const safePage = Number.isFinite(page) && page > 0 ? page : 1;
+    const offset = (safePage - 1) * PAGE_SIZE;
+
+    // Búsqueda opcional por título, medio o texto de la nota.
+    const termino = typeof q === 'string' ? q.trim().slice(0, 100) : '';
+    const where = termino
+      ? {
+          [Op.or]: ['titulo', 'medio', 'texto'].map((campo) => ({
+            [campo]: { [Op.like]: `%${termino.replace(/[\\%_]/g, '\\$&')}%` },
+          })),
+        }
+      : undefined;
 
     const { count, rows } = await this.monitoreoModel.findAndCountAll({
+      where,
       order: [['fecha', 'DESC']],
       limit: PAGE_SIZE,
       offset,
@@ -24,7 +36,7 @@ export class MonitoreoService {
     return {
       data: rows,
       total: count,
-      page,
+      page: safePage,
       pageSize: PAGE_SIZE,
       totalPages: Math.ceil(count / PAGE_SIZE),
     };

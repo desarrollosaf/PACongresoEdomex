@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { getMonitoreo } from "../service/monitoreo.api";
 
 type Nota = {
@@ -109,33 +109,57 @@ function SkeletonItem() {
   );
 }
 
+// EXPERIMENTO: cuadrícula de 3 tarjetas por renglón con los elementos
+// apilados en vertical. Cambiar a false para volver a la lista en renglones.
+const LAYOUT_CUADRICULA = true;
+
 export default function NotasSection() {
+  const gridClass = LAYOUT_CUADRICULA ? " notas-grid" : "";
   const [notas, setNotas] = useState<Nota[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  // Buscador: "busqueda" es lo que se escribe; "termino" se aplica
+  // 400 ms después de dejar de escribir, para no consultar en cada tecla.
+  const [busqueda, setBusqueda] = useState("");
+  const [termino, setTermino] = useState("");
+  const ultimaPeticion = useRef(0);
 
-  const cargarNotas = useCallback(async (p: number) => {
+  const cargarNotas = useCallback(async (p: number, t: string) => {
+    const id = ++ultimaPeticion.current;
     setLoading(true);
-    const res = await getMonitoreo(p);
+    const res = await getMonitoreo(p, t);
+    // Ignorar respuestas viejas si ya se pidió otra búsqueda o página.
+    if (id !== ultimaPeticion.current) return;
     if (res) {
       setNotas(res.data ?? []);
       setTotalPages(res.totalPages ?? 1);
       setTotal(res.total ?? 0);
     }
     setLoading(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   useEffect(() => {
-    cargarNotas(page);
-  }, [page, cargarNotas]);
+    cargarNotas(page, termino);
+  }, [page, termino, cargarNotas]);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const limpio = busqueda.trim();
+      if (limpio !== termino) {
+        setTermino(limpio);
+        setPage(1);
+      }
+    }, 400);
+    return () => clearTimeout(t);
+  }, [busqueda, termino]);
 
   const cambiarPagina = (nuevaPagina: number) => {
     if (nuevaPagina < 1 || nuevaPagina > totalPages || nuevaPagina === page)
       return;
     setPage(nuevaPagina);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // Rango de páginas a mostrar (máx 5 botones centrados en la actual)
@@ -213,7 +237,86 @@ export default function NotasSection() {
         .pag-btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .pag-info { font-size: 13px; color: #64748b; text-align: center; margin-bottom: 4px; }
 
+        .notas-buscador {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          max-width: 640px;
+          margin: 0 auto 8px;
+          padding: 0 16px;
+          height: 48px;
+          background: #fff;
+          border: 1px solid #d1d5db;
+          border-radius: 10px;
+        }
+        .notas-buscador:focus-within { border-color: #94134A; }
+        .notas-buscador input {
+          flex: 1;
+          min-width: 0;
+          border: 0;
+          outline: none;
+          background: transparent;
+          font-size: 15px;
+          color: #1e293b;
+        }
+        .notas-buscador button {
+          border: 0;
+          background: transparent;
+          color: #64748b;
+          font-size: 20px;
+          line-height: 1;
+          cursor: pointer;
+          padding: 4px;
+        }
+        .notas-resultados {
+          text-align: center;
+          font-size: 13px;
+          color: #64748b;
+          margin: 0 0 24px;
+          min-height: 18px;
+        }
+
+        /* Experimento cuadrícula (LAYOUT_CUADRICULA) */
+        .notas-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 24px;
+        }
+        .notas-grid > .item-hxh {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 14px;
+          padding: 16px;
+          margin-bottom: 0;
+        }
+        .notas-grid > .item-hxh > div:first-child,
+        .notas-grid .notas-img {
+          width: 100% !important;
+          min-width: 0;
+          height: auto !important;
+          aspect-ratio: 16 / 10;
+        }
+        /* En la cuadrícula las tarjetas van sin imagen (ni su skeleton). */
+        .notas-grid .notas-img,
+        .notas-grid > .item-hxh > div:first-child:not(:only-child) {
+          display: none;
+        }
+        .notas-grid .notas-content {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+        }
+        .notas-grid .notas-btn {
+          margin-top: auto !important;
+          align-self: stretch;
+          padding: 10px 16px !important;
+        }
+        .notas-grid .notas-content > p:last-of-type { margin-bottom: 12px; }
+        @media (max-width: 991px) {
+          .notas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
         @media (max-width: 640px) {
+          .notas-grid { grid-template-columns: 1fr; }
           .item-hxh { flex-direction: column; }
           .notas-img { width: 100%; min-width: unset; height: 200px; }
         }
@@ -222,9 +325,33 @@ export default function NotasSection() {
       <section>
         <div className="max_width" style={{ background: "transparent" }}>
           <div className="div-block-82">
+            <div className="notas-buscador" role="search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                placeholder="Buscar por título, medio o palabra clave"
+                aria-label="Buscar notas"
+                maxLength={100}
+              />
+              {busqueda && (
+                <button type="button" onClick={() => setBusqueda("")} aria-label="Limpiar búsqueda">
+                  ×
+                </button>
+              )}
+            </div>
+            <p className="notas-resultados" aria-live="polite">
+              {termino && !loading
+                ? `${total} ${total === 1 ? "resultado" : "resultados"} para "${termino}"`
+                : ""}
+            </p>
             {loading ? (
               <ul className="notas-list w-list-unstyled">
-                <li className="list-item-3">
+                <li className={`list-item-3${gridClass}`}>
                   {[...Array(5)].map((_, i) => (
                     <SkeletonItem key={i} />
                   ))}
@@ -239,10 +366,14 @@ export default function NotasSection() {
                 }}
               >
                 <div style={{ fontSize: 48, marginBottom: 12 }}>📰</div>
-                <p>No se encontraron notas disponibles.</p>
+                <p>
+                  {termino
+                    ? `No se encontraron notas para "${termino}".`
+                    : "No se encontraron notas disponibles."}
+                </p>
               </div>
             ) : (
-              <div>
+              <div className={gridClass.trim() || undefined}>
                 {notas.map((nota) => (
                   <div key={nota.id} className="item-hxh">
                     <img
@@ -288,6 +419,7 @@ export default function NotasSection() {
                           href={nota.link}
                           target="_blank"
                           rel="noopener noreferrer"
+                          className="notas-btn"
                           style={{
                             marginTop: 12,
                             display: "inline-block",
