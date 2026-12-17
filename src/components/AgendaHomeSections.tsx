@@ -227,9 +227,14 @@ export default function AgendaHomeSection({ agenda, ultimaSesion, transmision }:
       </div>
 
       <div className="div-block-37">
-        <Link href="/agenda" className="btn-envivo w-button">
+        <a
+          href="https://www.youtube.com/@CongresoEdomex/videos"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-envivo w-button"
+        >
           Ver todas las sesiones
-        </Link>
+        </a>
       </div>
     </section>
   );

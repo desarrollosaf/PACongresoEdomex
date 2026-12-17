@@ -593,3 +593,75 @@ div.features-wrapper {
   background-color: #454545;
 }
 
+
+/* "Información de Interés" (home): 4 columnas
+   y gifs en 2:1. Selectores "div.grid-2" / "img..."
+   para ganarle en especificidad a webflow.css, que carga después. */
+div.grid-2 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+div.grid-2 img.banner-info {
+  width: 100%;
+  /* 50% menos alto que cuadrado, para que la tarjeta completa quede más cuadrada. */
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+
+@media screen and (max-width: 767px) {
+  div.grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (max-width: 479px) {
+  div.grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tarjetas de "Información de Interés": gif arriba y banda gris con título
+   y descripción breve (textos en src/data/bannersInfo.ts). */
+a.banner-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Mismo radio que los botones del sitio (.btn-var-2, .grupo_parlamentario...). */
+  border-radius: 10px;
+  background-color: #f2f4f5;
+  color: #000;
+  text-decoration: none;
+}
+
+div.grid-2 a.banner-card img.banner-info {
+  display: block;
+  border-radius: 0;
+}
+
+.banner-card-body {
+  flex: 1;
+  padding: 18px 16px 22px;
+}
+
+h5.banner-card-title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+p.banner-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* "Trabajo Legislativo" (home): parallax intenso en las imágenes de fondo.
+   La imagen mide 180% del alto del bloque; ParallaxBackgrounds.tsx mueve
+   --parallax-y de 100% a 0% al hacer scroll. Más % de alto = más intenso.
+   !important para ganarle a los :hover de webflow.css, que reinician
+   background-size y background-position. */
+div.parallax-legis .div-block-21 {
+  background-size: auto, auto 180% !important;
+  background-position: 0 0, 50% var(--parallax-y, 50%) !important;
+}

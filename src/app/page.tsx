@@ -10,6 +10,7 @@ import BannersHomeSection from "@/components/BannersHomeSections";
 import SearchForm from "@/components/SearchForm";
 import { getEstadisticasHome } from "./service/estadisticas.api";
 import EstadisticasHomeSection from "@/components/EstadisticasHomeSections";
+import ParallaxBackgrounds from "@/components/ParallaxBackgrounds";
 import VideoBackground from "@/components/VideoBackground";
 
 export default async function Home() {
@@ -53,7 +54,8 @@ export default async function Home() {
           <h4 className="heading-6 titulo-seccion titulo-center">Trabajo Legislativo</h4>
         </div>
         <div>
-          <div className="w-layout-grid grid">
+          <ParallaxBackgrounds selector=".parallax-legis .div-block-21" />
+          <div className="w-layout-grid grid parallax-legis">
             <div id="w-node-d567c7f8-8d96-8b81-859d-aca8ab8b5342-8a899405" className="div-block-21 legis-in-1">
               <Link href="/trabajo-legislativo" className="link-block w-inline-block">
                 <h4 className="heading-8">Gaceta</h4>
